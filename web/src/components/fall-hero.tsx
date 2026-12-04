@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react"
 
-import { site, tools } from "@/content/site"
+import { heroTools, site } from "@/content/site"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { createBlackHole, HOME_FALL_START, type FrameState } from "@/lib/black-hole"
 import { takeSky } from "@/lib/surfacing"
@@ -88,7 +88,7 @@ export function FallHero() {
             </h1>
             <p className="mt-2 text-base text-zinc-400">{site.tagline}</p>
             <ul className="mt-4 flex gap-3 font-mono text-sm text-zinc-500">
-              {tools.map((tool, i) => (
+              {heroTools.map((tool, i) => (
                 <li key={tool.name} className="flex gap-3">
                   {i > 0 && <span aria-hidden="true">·</span>}
                   <a href={tool.href} className="transition-colors hover:text-zinc-200">

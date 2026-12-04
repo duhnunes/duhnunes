@@ -6,6 +6,8 @@ export type Tool = {
   description: string
   href: string
   label: string
+  // Listed under the name in the hero and the link preview. Defaults to true.
+  inHero?: boolean
   links: { label: string; href: string }[]
 }
 
@@ -43,12 +45,16 @@ export const tools: Tool[] = [
       "An in-game multi-monitor editor for American Truck Simulator and Euro Truck Simulator 2. Drag your views and every change applies live.",
     href: "https://docs.duhnunes.dev/sightline",
     label: "@sightline",
+    inHero: false,
     links: [
       { label: "Sightline docs", href: "https://docs.duhnunes.dev/sightline" },
       { label: "Download Sightline", href: "https://docs.duhnunes.dev/sightline/download" },
     ],
   },
 ]
+
+// The tools named under "DuH Nunes" in the hero and the link preview.
+export const heroTools = tools.filter((tool) => tool.inHero !== false)
 
 export const social = [
   { label: "GitHub", href: "https://github.com/duhnunes" },

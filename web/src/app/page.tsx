@@ -1,4 +1,5 @@
 import { FallHero } from "@/components/fall-hero"
+import { LimboFade } from "@/components/limbo-fade"
 import { ToolCard } from "@/components/tool-card"
 import { SiteNav } from "@/components/site-nav"
 import { site, social, tools } from "@/content/site"
@@ -7,6 +8,7 @@ export default function Home() {
   return (
     <>
       <SiteNav />
+      <LimboFade />
       <main id="top">
         <FallHero />
         <section id="tools" aria-label="Tools" className="min-h-svh bg-black px-6 pt-24 pb-16 sm:px-12">

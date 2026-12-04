@@ -25,12 +25,12 @@ const dir = mkdtempSync(join(tmpdir(), "og-"))
 try {
   // The site's content, as a plain module we can import here.
   writeFileSync(join(dir, "site.mjs"), transpile("src/content/site.ts"))
-  const { site, tools } = await import(pathToFileURL(join(dir, "site.mjs")).href)
+  const { site, heroTools } = await import(pathToFileURL(join(dir, "site.mjs")).href)
   // The engine, as a classic script for the page (no imports, no exports).
   writeFileSync(join(dir, "black-hole.js"), transpile("src/lib/black-hole.ts").replace(/^export\s+/gm, ""))
 
   const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
-  const toolLine = tools.map((t) => t.name.toLowerCase().replace(/ /g, "-")).join(" · ")
+  const toolLine = heroTools.map((t) => t.name.toLowerCase().replace(/ /g, "-")).join(" · ")
   writeFileSync(
     join(dir, "og.html"),
     `<!doctype html><html><head><meta charset="utf-8">
