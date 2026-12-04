@@ -12,7 +12,7 @@ export type Tool = {
 export const site = {
   name: "DuH Nunes",
   domain: "duhnunes.dev",
-  tagline: "truck driver, front-end, bearded",
+  tagline: "truck driver · dev · bearded",
   description:
     "DuH Nunes builds tools: RDX, a documentation framework, SCS IntelliSense and Sightline.",
 }

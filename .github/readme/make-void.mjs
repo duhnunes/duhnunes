@@ -98,7 +98,7 @@ text{font-family:G,-apple-system,"Segoe UI",sans-serif}
 <rect width="${W}" height="${H}" fill="#0a0a0a"/>
 <g fill="#fafafa">${stars.join("")}</g>
 <text x="56" y="${H - 86}" font-size="52" font-weight="500" letter-spacing="-1.3" fill="#fafafa">DuH Nunes</text>
-<text x="58" y="${H - 50}" font-size="20" fill="#a1a1aa">truck driver, front-end, bearded</text>
+<text x="58" y="${H - 50}" font-size="20" fill="#a1a1aa">truck driver · dev · bearded</text>
 <g mask="url(#shift)">
 <g transform="translate(${CX} ${CY}) rotate(${f(ROT)}) scale(1 ${TILT})"><use href="#disk" clip-path="url(#far)"/></g>
 <g transform="translate(${CX} ${CY})">${lens.map((r) => r.replace("<circle", '<circle class="ring"')).join("")}</g>
