@@ -17,10 +17,10 @@ next.js junkie
 
 <!-- nothing comes back out. not even this. -->
 
-<code>~/limbo/AI</code>
+<code>~/limbo/AI-AssistedProgramming</code>
 
-AI-Assisted Programming \
-<sub>Don't be afraid; she is your friend : )</sub>
+Fast work; Fast done \
+<sub>find security ;)</sub>
 
 </details>
 
