@@ -21,8 +21,9 @@ export default function Home() {
                   key={tool.name}
                   tool={tool}
                   index={i}
-                  // RDX holds the whole left column; the other tools stack beside it.
-                  className={i === 0 ? "md:row-span-2 md:min-h-80" : undefined}
+                  // Three tools: RDX holds the whole left column, the others stack beside it.
+                  // Any other count fills the grid two by two, in order.
+                  className={i === 0 && tools.length === 3 ? "md:row-span-2 md:min-h-80" : undefined}
                 />
               ))}
             </div>

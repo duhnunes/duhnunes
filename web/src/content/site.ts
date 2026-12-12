@@ -16,7 +16,7 @@ export const site = {
   domain: "duhnunes.dev",
   tagline: "truck driver · dev · bearded",
   description:
-    "DuH Nunes builds tools: RDX, a documentation framework, SCS IntelliSense and Sightline.",
+    "DuH Nunes builds tools: RDX, a documentation framework, TSPE, a plugin framework for the truck simulators, SCS IntelliSense and Sightline.",
 }
 
 export const tools: Tool[] = [
@@ -27,6 +27,17 @@ export const tools: Tool[] = [
     href: "https://github.com/lexibase/rdx",
     label: "@lexibase/rdx",
     links: [{ label: "RDX on GitHub", href: "https://github.com/lexibase/rdx" }],
+  },
+  {
+    name: "TSPE",
+    description:
+      "A plugin framework for American Truck Simulator and Euro Truck Simulator 2. Reload plugins while you drive; a crashing plugin is turned off, not the game.",
+    href: "https://tspe.duhnunes.dev",
+    label: "@tspe",
+    links: [
+      { label: "TSPE docs", href: "https://tspe.duhnunes.dev" },
+      { label: "Download TSPE", href: "https://tspe.duhnunes.dev/download" },
+    ],
   },
   {
     name: "SCS IntelliSense",
