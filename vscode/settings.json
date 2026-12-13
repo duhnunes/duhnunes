@@ -1,170 +1,240 @@
 {
-  // Theme
-    "workbench.colorTheme": "Catppuccin Mocha",
-    "workbench.iconTheme": "symbols",
-    "symbols.files.associations": {
-      "@types": "typescript",
-      "*.module.ts": "nest",
-      "*.controller.ts": "nest-controller",
-      "*.service.ts": "nest-service",
-      "*.decorator.ts": "nest-decorator",
-      "*.guard.ts": "nest-guard",
-      "*.middleware.ts": "nest-middleware",
+  // ================================================================
+  // APPEARANCE
+  // ================================================================
+
+  // Theme & icons
+  "workbench.colorTheme": "Catppuccin Mocha",
+  "workbench.iconTheme": "symbols",
+  "editor.semanticHighlighting.enabled": false,
+  "editor.tokenColorCustomizations": {
+    "[*Light*]": {
+      "textMateRules": [
+        { "scope": "ref.matchtext", "settings": { "foreground": "#000" } }
+      ]
     },
-  // 
-  // =========== GLOBAL SETUP CFG ===========
-    "files.encoding": "utf8",
-    "files.autoGuessEncoding": false,
-    "update.mode": "default",
-    "workbench.startupEditor": "none",
-    "explorer.confirmDelete": false,
-    "explorer.confirmDragAndDrop": false,
-    "security.workspace.trust.untrustedFiles": "open",
-    "editor.accessibilitySupport": "off",
-    "terminal.integrated.gpuAcceleration": "on",
-    "terminal.integrated.showExitAlert": false,
-    "terminal.integrated.commandsToSkipShell": [
-      "workbench.action.terminal.sendSequence"
-    ],
-    "terminal.integrated.defaultProfile.windows": "PowerShell",
-    "terminal.integrated.profiles.windows": {
-      "PowerShell": {
-        "path": "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
-      },
-      "Command Prompt": {
-        "path": [
-          "${env:windir}\\Sysnative\\cmd.exe",
-          "${env:windir}\\System32\\cmd.exe"
-        ],
-        "args": [],
-        "icon": "terminal-cmd"
-      },
-      "Git Bash": {
-        "source": "Git Bash",
-        "icon": "terminal-git-bash"
-      },
-      "PowerShell7": {
-        "path": "C:\\Program Files\\PowerShell\\7\\pwsh.exe"
-      },
+    "[*Dark*]": {
+      "textMateRules": [
+        { "scope": "ref.matchtext", "settings": { "foreground": "#fff" } }
+      ]
     },
-    "workbench.editorAssociations": {
-      "*.svg": "default", // Use default editor for SVG files
-      // "*.svg": "imagePreview.previewEditor",  // Use Image Preview for SVG files
+    "textMateRules": []
+  },
+
+  // Window & layout
+  "window.titleBarStyle": "custom",
+  "window.menuBarVisibility": "toggle",
+  "window.commandCenter": false,
+  "workbench.layoutControl.enabled": false,
+  "workbench.statusBar.visible": false,
+  "workbench.activityBar.location": "top",
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "workbench.startupEditor": "none",
+  "workbench.tree.indent": 12,
+
+  // Editor visuals
+  "editor.minimap.enabled": false,
+  "editor.glyphMargin": false,
+  "editor.renderLineHighlight": "all",
+  "editor.scrollbar.vertical": "visible",
+  "editor.rulers": [80, 120],
+  "editor.wordWrap": "on",
+  "editor.unicodeHighlight.nonBasicASCII": false,
+  "editor.unicodeHighlight.invisibleCharacters": false,
+  "editor.unicodeHighlight.ambiguousCharacters": false,
+
+  // Smooth scrolling
+  "editor.smoothScrolling": true,
+  "workbench.list.smoothScrolling": true,
+  "terminal.integrated.smoothScrolling": true,
+
+  // ================================================================
+  // EDITOR BEHAVIOR
+  // ================================================================
+  "editor.tabSize": 2,
+  "editor.tabCompletion": "on",
+  "editor.suggestSelection": "first",
+  "editor.inlineSuggest.enabled": false,
+  "editor.parameterHints.enabled": false,
+  "editor.accessibilitySupport": "off",
+
+  // ================================================================
+  // FILES & EXPLORER
+  // ================================================================
+  "files.encoding": "utf8",
+  "files.autoGuessEncoding": false,
+  "files.eol": "\n",
+  "files.exclude": {
+    "node_modules": true
+  },
+  "files.associations": {
+    ".env*": "dotenv",
+    ".prettierrc": "json",
+    "*.sii": "sii",
+    "*.sui": "sui"
+  },
+  "workbench.editorAssociations": {
+    "*.svg": "default" // Use default editor for SVG files
+    // "*.svg": "imagePreview.previewEditor", // Use Image Preview for SVG files
+  },
+
+  "explorer.confirmDelete": false,
+  "explorer.confirmDragAndDrop": false,
+  "explorer.compactFolders": false,
+  "explorer.sortOrder": "foldersNestsFiles",
+  "explorer.autoRevealExclude": {
+    "**/automat": true
+  },
+
+  // File nesting
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "package.json": ".eslint*, eslint*, .prettierrc, prettier*, tsconfig*, vite*, pnpm-*, bun.lockb, nest*, package-lock*, biome.*, tsup*",
+    "tailwind.config.*": "tailwind.config*, postcss.config*",
+    ".gitignore": ".prettierignore",
+    // ".env.local": ".env*",
+    ".env": ".env*",
+    "index.mjs": "index.d.mts"
+  },
+
+  // ================================================================
+  // TERMINAL
+  // ================================================================
+  "terminal.integrated.defaultProfile.windows": "PowerShell7",
+  "terminal.integrated.profiles.windows": {
+    "PowerShell": {
+      "path": "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
     },
-    //
-    // TO SMOOTHCROLLING
-      "terminal.integrated.smoothScrolling": true,
-      "workbench.list.smoothScrolling": true,
-      "editor.smoothScrolling": true,
-    //
-    // FILES ASSOCIATIONS
-      "files.associations": {
-        "*.sii": "sii",
-        ".env.*": "dotenv",
-        "*.css": "css",
-        ".env*": "dotenv",
-        ".prettierrc": "json"
+    "PowerShell7": {
+      "path": "C:\\Program Files\\PowerShell\\7\\pwsh.exe"
     },
-    //
-    // TO VISUALS VSCODE
-      "editor.unicodeHighlight.nonBasicASCII": false,
-      "editor.inlineSuggest.enabled": false,
-      "editor.parameterHints.enabled": false,
-      "editor.renderLineHighlight": "all",
-      "editor.minimap.enabled": false,
-      "editor.glyphMargin": false,
-      "explorer.compactFolders": false,
-      "window.commandCenter": false,
-      "workbench.layoutControl.enabled": false,
-      "symbols.hidesExplorerArrows": false,
-      "window.titleBarStyle": "custom",
-      "window.menuBarVisibility": "toggle",
-      "editor.scrollbar.vertical": "visible",
-      "workbench.statusBar.visible": false,
-      "explorer.sortOrder": "foldersNestsFiles",
-      "workbench.tree.indent": 12,
-      "workbench.activityBar.location": "top",
-      "git.blame.statusBarItem.enabled": true,
-    // FILE NESTING
-      "explorer.fileNesting.enabled": true,
-      "explorer.fileNesting.expand": false,
-      "explorer.fileNesting.patterns": {
-        "package.json": ".eslint*, eslint*, .prettierrc, prettier*, tsconfig*, vite*, pnpm-*, bun.lockb, nest*, package-lock*, biome.*, tsup*",
-        "tailwind.config.*": "tailwind.config*, postcss.config*",
-        ".gitignore": ".prettierignore",
-        // ".env.local": ".env*",
-        ".env": ".env*",
-        "index.mjs": "index.d.mts"
-      },
-    //
-    //
-    // TO AUTOMATE VSCODE
-      "js/ts.updateImportsOnFileMove.enabled": "always",
-      // `typescript.preferences.preferTypeOnlyAutoImports` is optimized for frontend projects (e.g. React, Next) where type-only imports improve code clarity.
-      // However, in NestJS or other backend frameworks, it can cause dependecy injection issues.
-      "js/ts.preferences.preferTypeOnlyAutoImports": true,
-      //
-      // "typescript.suggest.autoImports": true,
-      "editor.tabCompletion": "on",
-      // "javascript.suggest.autoImports": true,
-      "files.eol": "\n",
-      "editor.tabSize": 2,
-      "editor.wordWrap": "on",
-      "editor.suggestSelection": "first",
-      "editor.defaultFormatter": "esbenp.prettier-vscode",
-      "editor.formatOnSave": true,
-      "editor.codeActionsOnSave": {
-        "source.fixAll.eslint": "always",
-        "source.fixAll.biome": "explicit",
-        "source.fixAll.prettier": "always",
-        "source.organizeImports.biome": "explicit"
-        // "source.removeUnusedImports": "explicit",
-        // "source.addMissingImports": "always",
-      },
-      "eslint.validate": [
-        "javascript",
-        "javascriptreact",
-        "typescript",
-        "typescriptreact",
-        "json",
-        "jsonc",
-        "yaml"
+    "Command Prompt": {
+      "path": [
+        "${env:windir}\\Sysnative\\cmd.exe",
+        "${env:windir}\\System32\\cmd.exe"
       ],
-      "emmet.includeLanguages": {
-        "javascript": "javascriptreact"
-      },
-      "emmet.syntaxProfiles": {
-        "javascript": "jsx"
-      },
-        "files.exclude": {
-          "node_modules": true
-        },
-      
-      // To disable default VSCode paths suggestions to use "Path Intellisense" extension
-      "js/ts.suggest.paths": false,
-      // "js.suggest.paths": false,
-      // To define line limits to code
-      "editor.rulers": [
-        80,
-        120
-      ],
-    //
-  //
-  // =========== EXTENSIONS SETUP CFG ===========
+      "args": [],
+      "icon": "terminal-cmd"
+    },
+    "Git Bash": {
+      "source": "Git Bash",
+      "icon": "terminal-git-bash"
+    }
+  },
+  "terminal.integrated.gpuAcceleration": "on",
+  "terminal.integrated.showExitAlert": false,
+  "terminal.integrated.enableMultiLinePasteWarning": "never",
+  "terminal.integrated.enableWin32InputMode": true,
+  "terminal.integrated.commandsToSkipShell": [
+    "workbench.action.terminal.sendSequence"
+  ],
+
+  // ================================================================
+  // CODE: FORMATTING, LINTING, JS/TS
+  // ================================================================
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "always",
+    "source.fixAll.biome": "explicit",
+    "source.fixAll.prettier": "always",
+    "source.organizeImports.biome": "explicit"
+    // "source.removeUnusedImports": "explicit",
+    // "source.addMissingImports": "always",
+  },
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "json",
+    "jsonc",
+    "yaml"
+  ],
+
+  "js/ts.updateImportsOnFileMove.enabled": "always",
+  // `preferTypeOnlyAutoImports` is optimized for frontend projects (e.g. React, Next) where type-only imports improve code clarity.
+  // However, in NestJS or other backend frameworks, it can cause dependency injection issues.
+  "js/ts.preferences.preferTypeOnlyAutoImports": true,
+  // Disables VS Code's default path suggestions in favor of the "Path Intellisense" extension
+  "js/ts.suggest.paths": false,
+  // "typescript.suggest.autoImports": true,
+  // "javascript.suggest.autoImports": true,
+
+  "emmet.includeLanguages": {
+    "javascript": "javascriptreact"
+  },
+  "emmet.syntaxProfiles": {
+    "javascript": "jsx"
+  },
+
+  "[prisma]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "Prisma.prisma"
+  },
+
+  // ================================================================
+  // SECURITY, UPDATES & REMOTE
+  // ================================================================
+  "update.mode": "default",
+  "security.workspace.trust.untrustedFiles": "open",
+  "security.allowedUNCHosts": ["wsl.localhost"],
+  "remote.autoForwardPortsSource": "hybrid",
   "extensions.ignoreRecommendations": true,
-  "livePreview.autoRefreshPreview": "On Changes to Saved Files",
-  // Colorize By YuTengjing
+  "json.schemaDownload.trustedDomains": {
+    "https://developer.microsoft.com/json-schemas/": true,
+    "https://json-schema.org/": true,
+    "https://json.schemastore.org/": true,
+    "https://openapi.vercel.sh": true,
+    "https://raw.githubusercontent.com": true,
+    "https://raw.githubusercontent.com/devcontainers/spec/": true,
+    "https://raw.githubusercontent.com/microsoft/vscode/": true,
+    "https://schemastore.azurewebsites.net/": true,
+    "https://spec.openapis.org/": true,
+    "https://www.schemastore.org/": true
+  },
+
+  // ================================================================
+  // EXTENSIONS
+  // ================================================================
+
+  // Symbols (icon theme)
+  "symbols.hidesExplorerArrows": false,
+  "symbols.files.associations": {
+    "@types": "typescript",
+    "*.module.ts": "nest",
+    "*.controller.ts": "nest-controller",
+    "*.service.ts": "nest-service",
+    "*.decorator.ts": "nest-decorator",
+    "*.guard.ts": "nest-guard",
+    "*.middleware.ts": "nest-middleware",
+    "*.sii": "sii",
+    "*.sui": "sui"
+  },
+
+  // SCS IntelliSense
+  "scs-intellisense.hover.enabled": true,
+  "scs-intellisense.formatter.enabled": true,
+  "scs-intellisense.completion.enabled": true,
+  "scs-intellisense.fileMoves.saveAbove": 6,
+
+  // Git (built-in)
+  "git.blame.statusBarItem.enabled": true,
+
+  // Tailwind CSS IntelliSense (Tailwind Labs)
+  "tailwindCSS.experimental.classRegex": [
+    ["([\"'`][^\"'`]*.*?[\"'`])", "[\"'`]([^\"'`]*).*?[\"'`]"],
+    ["tv\\(([^)]*)\\)", "\"'`.*?[\"'`]"],
+    "class:\\s*?[\"'`]([^\"'`]*).*?,"
+  ],
+
+  // Colorize (YuTengjing)
   "colorize.enable_search_variables": true,
   "colorize.hide_current_line_decorations": false,
   "colorize.decoration_type": "background",
-  "colorize.languages": [
-    "javascript",
-    "typescript",
-    "tailwindcss",
-    "jsx",
-    "tsx",
-    "json"
-  ],
+  "colorize.colorized_colors": ["BROWSERS_COLORS", "HEXA", "RGB", "HSL"],
+  "colorize.languages": ["javascript", "typescript", "tailwindcss", "jsx", "tsx", "json"],
   "colorize.include": [
     "**/*.css",
     "**/*.scss",
@@ -187,22 +257,30 @@
     "**/dist",
     "**/tests"
   ],
-  "colorize.colorized_colors": [
-    "BROWSERS_COLORS",
-    "HEXA",
-    "RGB",
-    "HSL"
-  ],
-  //
+
+  // Prisma
+  "prisma.showPrismaDataPlatformNotification": false,
+
+  // MDX IntelliSense (unified)
+  "mdx.server.enable": true,
+
+  // DotEnv
+  "dotenv.enableAutocloaking": false,
+
+  // Live Preview
+  "livePreview.autoRefreshPreview": "On Changes to Saved Files",
+
+  // Discord Rich Presence (leonardssh)
+  "vscord.status.details.text.editing": "🛹Vibration",
+  "vscord.status.details.text.viewing": "🛹Vibration",
+  "vscord.status.state.text.editing": "👩‍💻 Editing {file_name}{file_extension}:{current_line}:{current_column}",
+
   // Apc Customize UI++
   // "apc.font.family": "Roboto Mono",
   "apc.menubar.compact": false,
   "apc.electron": {
     "titleBarStyle": "hidden",
-    // "trafficLightPosition": {
-    //   "x": 11,
-    //   "y": 10
-    // },
+    // "trafficLightPosition": { "x": 11, "y": 10 },
     "titleBarOverlay": {
       "color": "#2f3241",
       "symbolColor": "#74b1be",
@@ -218,9 +296,7 @@
     ".composite > .composite-bar-container > .composite-bar": "width:100%"
     // ".composite > .composite-bar-container > .composite-bar ul": "justify-content:space-between",
   },
-  "apc.listRow": {
-    "height": 24
-  },
+  "apc.listRow": { "height": 24 },
   "apc.activityBar": {
     "size": 68,
     "itemMargin": 6,
@@ -229,78 +305,5 @@
   "apc.sidebar.titlebar": {
     "height": 36,
     "fontSize": 13
-  },
-  //
-  // PRISMA STUDIO - Prisma By Prisma prisma.io
-  "prisma.showPrismaDataPlatformNotification": false,
-  "[prisma]": {
-    "editor.formatOnSave": true,
-    "editor.defaultFormatter": "Prisma.prisma"
-  },
-  //
-  // MDX IntelliSense by unified unifiedjs.com
-  "mdx.server.enable": true,
-  //
-  // Tailwind CSS IntelliSense By Tailwind Labs tailwindcss.com
-  "tailwindCSS.experimental.classRegex": [
-    [
-      "([\"'`][^\"'`]*.*?[\"'`])",
-      "[\"'`]([^\"'`]*).*?[\"'`]"
-    ],
-    [
-      "tv\\(([^)]*)\\)",
-      "\"'`.*?[\"'`]"
-    ],
-    "class:\\s*?[\"'`]([^\"'`]*).*?,"
-  ],
-  //
-  // DISCORD RICH PRESENCE By leonardssh
-    "vscord.status.details.text.editing": "🛹Vibration",
-    "vscord.status.details.text.viewing": "🛹Vibration",
-    "vscord.status.state.text.editing": "👩‍💻 Editing {file_name}{file_extension}:{current_line}:{current_column}",
-    "editor.tokenColorCustomizations": {
-      "[*Light*]": {
-        "textMateRules": [
-          {
-            "scope": "ref.matchtext",
-            "settings": {
-              "foreground": "#000"
-            }
-          }
-        ]
-      },
-      "[*Dark*]": {
-        "textMateRules": [
-          {
-            "scope": "ref.matchtext",
-            "settings": {
-              "foreground": "#fff"
-            }
-          }
-        ]
-      },
-      "textMateRules": []
-    },
-  //
-  // DotEnv
-    "dotenv.enableAutocloaking": false,
-    "security.allowedUNCHosts": [
-      "wsl.localhost"
-    ],
-    "remote.autoForwardPortsSource": "hybrid",
-    "workbench.secondarySideBar.defaultVisibility": "visible",
-    "gitlens.ai.model": "vscode",
-    "gitlens.ai.vscode.model": "copilot:gpt-4.1",
-    "json.schemaDownload.trustedDomains": {
-      "https://developer.microsoft.com/json-schemas/": true,
-      "https://json-schema.org/": true,
-      "https://json.schemastore.org/": true,
-      "https://raw.githubusercontent.com": true,
-      "https://raw.githubusercontent.com/devcontainers/spec/": true,
-      "https://raw.githubusercontent.com/microsoft/vscode/": true,
-      "https://schemastore.azurewebsites.net/": true,
-      "https://www.schemastore.org/": true
-    },
-    "editor.semanticHighlighting.enabled": true,
-  //
+  }
 }
