@@ -17,9 +17,6 @@ next.js junkie
 
 <!-- nothing comes back out. not even this. -->
 
-<code>~/limbo/AI-AssistedProgramming</code>
-
-Fast work; Fast done \
 <sub>find security ;)</sub>
 
 </details>
