@@ -163,7 +163,15 @@ export function ToolCard({
   const { cardRef, canvasRef, stage } = useTracedBorder<HTMLAnchorElement>(index)
 
   return (
-    <a ref={cardRef} href={tool.href} className={cn(cardClass(stage), className)}>
+    // A new tab, so the site stays open behind the tool. noopener: the new page can't
+    // reach back into this one; noreferrer: it isn't told where the visit came from.
+    <a
+      ref={cardRef}
+      href={tool.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(cardClass(stage), className)}
+    >
       <canvas ref={canvasRef} aria-hidden="true" className={traceCanvasClass} />
       <div className={cardBodyClass(stage)}>
         <h3 className="text-xl font-medium text-zinc-50">{tool.name}</h3>

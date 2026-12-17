@@ -14,7 +14,11 @@ export type Plugin = {
    * in view (CSS object-position, e.g. "center top"); the center by default.
    */
   image: { src: string; alt: string; position?: string }
-  download: { label: string; href: string }
+  /**
+   * `file` is where the zip really is. Visitors see the site's own address,
+   * /orbit/<slug>/download, which next.config.ts redirects to it.
+   */
+  download: { label: string; file: string }
   /** Version, platform and renderer, shown under the download button. */
   meta: string
   install: { title: string; text: string; link?: { label: string; href: string } }[]
@@ -23,6 +27,9 @@ export type Plugin = {
   features: string[]
   video?: { label: string; href: string }
 }
+
+/** The site's own download address for a plugin (redirected in next.config.ts). */
+export const downloadPath = (plugin: Plugin) => `/orbit/${plugin.slug}/download`
 
 export const plugins: Plugin[] = [
   {
@@ -37,7 +44,7 @@ export const plugins: Plugin[] = [
     download: {
       label: "Download Sightline",
       // Always the newest release on GitHub.
-      href: "https://github.com/duhnunes/sightline/releases/latest/download/Sightline.zip",
+      file: "https://github.com/duhnunes/sightline/releases/latest/download/Sightline.zip",
     },
     meta: "Version 1.0.0 · Windows · DirectX 11",
     install: [

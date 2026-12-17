@@ -11,7 +11,7 @@ import {
   traceCanvasClass,
   useTracedBorder,
 } from "@/components/tool-card"
-import type { Plugin } from "@/content/plugins"
+import { downloadPath, type Plugin } from "@/content/plugins"
 import { cn } from "@/lib/utils"
 
 const OPEN_MS = 450
@@ -237,7 +237,7 @@ function PluginDialog({
           </div>
           <div className="mt-6 flex flex-col items-center gap-3">
             <a
-              href={plugin.download.href}
+              href={downloadPath(plugin)}
               className="rounded-md bg-zinc-50 px-5 py-2.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-300 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 focus-visible:outline-none"
             >
               {plugin.download.label}
@@ -262,6 +262,8 @@ function PluginDialog({
                           {" "}
                           <a
                             href={step.link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="text-zinc-200 underline decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-300"
                           >
                             {step.link.label}
@@ -286,6 +288,8 @@ function PluginDialog({
                   {item.href ? (
                     <a
                       href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="text-zinc-200 underline decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-300"
                     >
                       {item.text}
