@@ -31,6 +31,9 @@ export type Plugin = {
 /** The site's own download address for a plugin (redirected in next.config.ts). */
 export const downloadPath = (plugin: Plugin) => `/orbit/${plugin.slug}/download`
 
+// A new Sightline release is this one line: the zip is named after its version.
+const SIGHTLINE = "1.1.0"
+
 export const plugins: Plugin[] = [
   {
     slug: "sightline",
@@ -43,10 +46,9 @@ export const plugins: Plugin[] = [
     },
     download: {
       label: "Download Sightline",
-      // Always the newest release on GitHub.
-      file: "https://github.com/duhnunes/sightline/releases/latest/download/Sightline.zip",
+      file: `https://github.com/duhnunes/sightline/releases/download/v${SIGHTLINE}/sightline.${SIGHTLINE}.zip`,
     },
-    meta: "Version 1.0.0 · Windows · DirectX 11",
+    meta: `Version ${SIGHTLINE} · Windows · DirectX 11`,
     install: [
       {
         title: "Install TSPE",
@@ -79,6 +81,7 @@ export const plugins: Plugin[] = [
       "Turn, tilt and field of view in degrees, position in percent, camera in meters. Every change applies live.",
       "Panoramas of 2 to 4 views, up to 360° around the truck.",
       "Eyefinity and Surround: say how many screens are joined, and views snap to where they meet.",
+      "A field of view calculator, and Ctrl + arrows or Ctrl + 1–9 to jump between views.",
       "Undo and redo, layouts you share as plain .sii files, and a copy of your file before every Save.",
     ],
     video: { label: "Watch it in action", href: "https://www.youtube.com/watch?v=Oe0J6TV5Jig" },
