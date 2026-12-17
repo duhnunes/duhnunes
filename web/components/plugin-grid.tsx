@@ -108,6 +108,32 @@ function PluginDialog({
   const panelRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const fadeTopRef = useRef<HTMLDivElement>(null)
+  const fadeBottomRef = useRef<HTMLDivElement>(null)
+
+  // Like the limbo's, smaller: the text sinks into the dark at the panel's edges
+  // instead of being cut by them. Each fade shows only while there's more to scroll
+  // that way, so the title and the last line read clean at the ends.
+  const updateFades = () => {
+    const panel = panelRef.current
+    const top = fadeTopRef.current
+    const bottom = fadeBottomRef.current
+    if (!panel || !top || !bottom) return
+    const clamp = (n: number) => Math.max(0, Math.min(1, n))
+    const left = panel.scrollHeight - panel.clientHeight - panel.scrollTop
+    top.style.opacity = String(clamp(panel.scrollTop / top.offsetHeight))
+    bottom.style.opacity = String(clamp(left / bottom.offsetHeight))
+  }
+  // Also when the panel or its content changes size: as it grows open, on resize.
+  useEffect(() => {
+    const panel = panelRef.current
+    const content = contentRef.current
+    if (!panel || !content) return
+    const observer = new ResizeObserver(updateFades)
+    observer.observe(panel)
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [])
   const closing = useRef(false)
 
   const close = () => {
@@ -204,8 +230,16 @@ function PluginDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${plugin.slug}-title`}
+        onScroll={updateFades}
         className="absolute max-h-[90svh] overflow-y-auto overscroll-contain rounded-xl border border-zinc-800 bg-zinc-950 [scrollbar-width:none]"
       >
+        {/* Pinned to the panel's edges while it scrolls; the negative margins keep
+            them from taking room in the layout. */}
+        <div
+          ref={fadeTopRef}
+          aria-hidden="true"
+          className="pointer-events-none sticky top-0 z-10 -mb-10 h-10 bg-linear-to-b from-zinc-950 to-transparent opacity-0 sm:-mb-12 sm:h-12"
+        />
         <div ref={contentRef} className="p-6 sm:p-8">
           <div className="flex items-center justify-between gap-4">
             <h2 id={`${plugin.slug}-title`} className="text-xl font-medium text-zinc-50">
@@ -329,6 +363,11 @@ function PluginDialog({
             )}
           </section>
         </div>
+        <div
+          ref={fadeBottomRef}
+          aria-hidden="true"
+          className="pointer-events-none sticky bottom-0 z-10 -mt-10 h-10 bg-linear-to-t from-zinc-950 to-transparent opacity-0 sm:-mt-12 sm:h-12"
+        />
       </div>
     </div>,
     document.body,
