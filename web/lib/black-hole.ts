@@ -21,6 +21,12 @@ export type BlackHole = {
   setFall: (fall: number) => void
   /** Birth of the hole, 0..1: the horizon grows from a point and the disk gathers around it. */
   setFormation: (formation: number) => void
+  /**
+   * Moves the whole scene sideways by `px` (a warp between pages). The canvas itself
+   * stays put and keeps covering the screen, so the disk is never cut at its edge.
+   * `redraw` paints at once, for a shift set before the next frame.
+   */
+  setShift: (px: number, redraw?: boolean) => void
   sky: () => Sky
   setActive: (active: boolean) => void
   destroy: () => void
@@ -86,6 +92,7 @@ export function createBlackHole(
   let particles: Particle[] = sky?.particles ?? []
   let stars: Star[] = sky?.stars ?? []
   let fall = 0
+  let shift = 0
   let formation = initialFormation
   let active = true
   let frame = 0
@@ -119,14 +126,16 @@ export function createBlackHole(
     const eq = ease(q)
     const a = anchor(width, height)
     const r0 = Math.max(40, Math.min(110, Math.min(width, height) * 0.12))
-    const cx = (a.x + (0.5 - a.x) * eq) * width
+    const restX = (a.x + (0.5 - a.x) * eq) * width
     const cy = (a.y + (0.5 - a.y) * eq) * height
     // Being born: the horizon swells from a point, and the disk lights up a beat later.
     const born = 1 - Math.pow(1 - clamp(formation), 3)
     const disk = Math.pow(clamp((formation - 0.15) / 0.85), 1.5)
     const R = r0 * (1 + q * q * 16) * born
     // Consumers get the visitor's own progress, so `start` doesn't move what they drive.
-    onFrame?.({ cx, cy, radius: R, width, height, fall: clamp(fall) })
+    // (Its resting place: the hero text follows the hole, not the warp's shift.)
+    onFrame?.({ cx: restX, cy, radius: R, width, height, fall: clamp(fall) })
+    const cx = restX + shift
 
     if (q >= 1) {
       ctx.fillStyle = "#000"
@@ -134,12 +143,13 @@ export function createBlackHole(
       return
     }
 
+    // The sky's grey isn't painted here: the page lays it behind the canvas, so the
+    // grey can stay put (and darken) while the hole itself flies off in a warp.
     ctx.globalCompositeOperation = "source-over"
-    ctx.fillStyle = "#0a0a0a"
-    ctx.fillRect(0, 0, width, height)
+    ctx.clearRect(0, 0, width, height)
 
     for (const s of stars) {
-      let x = s.x * width
+      let x = s.x * width + shift
       let y = s.y * height
       const dx = x - cx
       const dy = y - cy
@@ -240,6 +250,10 @@ export function createBlackHole(
     setFormation(value) {
       formation = value
       if (reducedMotion) draw(0)
+    },
+    setShift(px, redraw = false) {
+      shift = px
+      if (redraw || reducedMotion) draw(0)
     },
     setActive(value) {
       if (value === active) return

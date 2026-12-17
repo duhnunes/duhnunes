@@ -1,5 +1,5 @@
-// Renders src/app/opengraph-image.png (the link preview) with the site's own
-// black hole engine, and the name, tagline and tools from src/content/site.ts.
+// Renders app/opengraph-image.png (the link preview) with the site's own
+// black hole engine, and the name, tagline and tools from content/site.ts.
 // Run from web/ after changing any of them: node scripts/make-og.mjs
 // Needs Microsoft Edge (Windows) for the headless screenshot.
 
@@ -12,7 +12,7 @@ import { pathToFileURL } from "node:url"
 import ts from "typescript"
 
 const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
-const OUT = "src/app/opengraph-image.png"
+const OUT = "app/opengraph-image.png"
 // A little way into the fall: the hole sits in its corner, a bit bigger than at rest.
 const FALL = 0.1
 
@@ -24,10 +24,10 @@ const transpile = (file) =>
 const dir = mkdtempSync(join(tmpdir(), "og-"))
 try {
   // The site's content, as a plain module we can import here.
-  writeFileSync(join(dir, "site.mjs"), transpile("src/content/site.ts"))
+  writeFileSync(join(dir, "site.mjs"), transpile("content/site.ts"))
   const { site, heroTools } = await import(pathToFileURL(join(dir, "site.mjs")).href)
   // The engine, as a classic script for the page (no imports, no exports).
-  writeFileSync(join(dir, "black-hole.js"), transpile("src/lib/black-hole.ts").replace(/^export\s+/gm, ""))
+  writeFileSync(join(dir, "black-hole.js"), transpile("lib/black-hole.ts").replace(/^export\s+/gm, ""))
 
   const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
   const toolLine = heroTools.map((t) => t.name.toLowerCase().replace(/ /g, "-")).join(" · ")

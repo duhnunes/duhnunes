@@ -6,6 +6,7 @@ import { heroTools, site } from "@/content/site"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { createBlackHole, HOME_FALL_START, type FrameState } from "@/lib/black-hole"
 import { takeSky } from "@/lib/surfacing"
+import { onWarpShift } from "@/lib/warp"
 
 // The fall finishes before the section ends, leaving a stretch of pure black
 // (the limbo) before the tools scroll in.
@@ -45,12 +46,21 @@ export function FallHero() {
       sky: takeSky(),
     })
 
+    // In a warp, the hole flies sideways with the page, drawn shifted on its canvas.
+    const stopShift = onWarpShift((px, redraw) => blackHole.setShift(px, redraw))
+
+    // The grey sky behind the hole (app/page.tsx) is only on while the hole can be
+    // seen. Once the fall is over it's all black, and leaving the limbo in a warp
+    // must not uncover a grey sky behind it.
+    const sky = document.querySelector<HTMLElement>("[data-warp-sky]")
     const update = () => {
       if (reducedMotion) return
       const rect = section.getBoundingClientRect()
       const total = rect.height - window.innerHeight
       const progress = total > 0 ? Math.max(0, Math.min(1, -rect.top / total)) : 0
-      blackHole.setFall(Math.min(1, progress / FALL_END))
+      const fall = Math.min(1, progress / FALL_END)
+      blackHole.setFall(fall)
+      if (sky) sky.style.visibility = fall >= 1 ? "hidden" : ""
     }
     update()
     window.addEventListener("scroll", update, { passive: true })
@@ -66,6 +76,8 @@ export function FallHero() {
       window.removeEventListener("scroll", update)
       window.removeEventListener("resize", update)
       visibility.disconnect()
+      stopShift()
+      if (sky) sky.style.visibility = ""
       blackHole.destroy()
     }
   }, [reducedMotion])
@@ -76,13 +88,14 @@ export function FallHero() {
       aria-label="Intro"
       className={reducedMotion ? "relative h-svh" : "relative h-[240svh]"}
     >
-      <div className="sticky top-0 h-svh overflow-hidden bg-[#0a0a0a]">
+      {/* No background of its own: the sky's grey is a fixed layer on the page (see app/page.tsx). */}
+      <div className="sticky top-0 h-svh overflow-hidden">
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
         <div
           ref={heroRef}
           className="absolute bottom-10 left-6 origin-bottom-left sm:bottom-14 sm:left-12"
         >
-          <div className="surface-in">
+          <div data-warp className="surface-in">
             <h1 className="text-4xl font-medium tracking-tight text-zinc-50 sm:text-5xl">
               {site.name}
             </h1>

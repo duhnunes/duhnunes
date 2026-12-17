@@ -144,7 +144,7 @@
 }
 
 /* Back to the surface: arriving from the 404, the hole is already in place and
-   the content fades in around it (see src/lib/surfacing.ts). "backwards" only
+   the content fades in around it (see lib/surfacing.ts). "backwards" only
    holds the start while waiting, so the hero's own fade on scroll still works. */
 @keyframes surface-in {
   from {

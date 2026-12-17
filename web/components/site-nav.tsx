@@ -1,6 +1,8 @@
 "use client"
 
-import { useEffect, useState, useSyncExternalStore } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useEffect, useState, useSyncExternalStore, type MouseEvent } from "react"
 
 import {
   Command,
@@ -11,7 +13,9 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
+import { plugins } from "@/content/plugins"
 import { site, social, tools } from "@/content/site"
+import { leave, type Direction } from "@/lib/warp"
 
 // The browser's smooth scroll starts fast and eases out. Going up to #top, the
 // fall plays backwards in that slow tail, which feels right. Going down, the
@@ -61,9 +65,13 @@ function go(href: string) {
   else window.open(href, "_blank", "noopener,noreferrer")
 }
 
+/** "home" is the black hole and the limbo; "orbit" lies off to its right. */
+export type Page = "home" | "orbit"
+
 const noSubscribe = () => () => {}
 
-export function SiteNav() {
+export function SiteNav({ page }: { page: Page }) {
+  const router = useRouter()
   const [open, setOpenState] = useState(false)
   const [query, setQuery] = useState("")
   // Every visit to the menu starts with an empty search.
@@ -92,6 +100,7 @@ export function SiteNav() {
   // It fires popstate before it starts scrolling, so the dive takes over; Back
   // keeps the native smooth scroll up, which already feels right.
   useEffect(() => {
+    if (page !== "home") return
     const onPopState = () => {
       if (window.location.hash !== "#tools") return
       const target = document.querySelector("#tools")
@@ -99,30 +108,69 @@ export function SiteNav() {
     }
     window.addEventListener("popstate", onPopState)
     return () => window.removeEventListener("popstate", onPopState)
-  }, [])
+  }, [page])
+
+  /** Flies to the other page: right towards /orbit, left back home. */
+  const warp = (href: string) => {
+    const direction: Direction = href.startsWith("/orbit") ? 1 : -1
+    const hash = href.includes("#") ? href.slice(href.indexOf("#")) : ""
+    leave(direction, hash, () => router.push(href, { scroll: false }))
+  }
+  // A plain click warps; a middle or modified click opens the link as usual.
+  const onWarpClick = (href: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    warp(href)
+  }
 
   const run = (href: string) => {
     setOpen(false)
-    go(href)
+    if (href.startsWith("/")) {
+      // A plugin on the page already open: the grid opens it from the address.
+      if (page === "orbit" && href.startsWith("/orbit#")) window.location.hash = href.slice(7)
+      else if (!(page === "orbit" && href === "/orbit")) warp(href)
+    } else if (page === "orbit" && href.startsWith("#")) warp(`/${href === "#top" ? "" : href}`)
+    else go(href)
   }
 
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-4 text-sm sm:px-12">
-        <a href="#top" className="font-mono text-zinc-50">
-          {site.domain}
-        </a>
-        <nav className="surface-in-late flex items-center gap-5 text-zinc-400">
-          <a
-            href="#tools"
-            onClick={(event) => {
-              event.preventDefault()
-              go("#tools")
-            }}
-            className="transition-colors hover:text-zinc-50"
-          >
-            limbo
+        {page === "home" ? (
+          <a href="#top" className="font-mono text-zinc-50">
+            {site.domain}
           </a>
+        ) : (
+          <Link href="/" onClick={onWarpClick("/")} className="font-mono text-zinc-50">
+            {site.domain}
+          </Link>
+        )}
+        <nav className="surface-in-late flex items-center gap-5 text-zinc-400">
+          {page === "home" ? (
+            <a
+              href="#tools"
+              onClick={(event) => {
+                event.preventDefault()
+                go("#tools")
+              }}
+              className="transition-colors hover:text-zinc-50"
+            >
+              limbo
+            </a>
+          ) : (
+            <Link href="/#tools" onClick={onWarpClick("/#tools")} className="transition-colors hover:text-zinc-50">
+              limbo
+            </Link>
+          )}
+          {page === "home" ? (
+            <Link href="/orbit" onClick={onWarpClick("/orbit")} className="transition-colors hover:text-zinc-50">
+              orbit
+            </Link>
+          ) : (
+            <span aria-current="page" className="text-zinc-50">
+              orbit
+            </span>
+          )}
           <a
             href={social[0].href}
             className="transition-colors hover:text-zinc-50"
@@ -155,6 +203,7 @@ export function SiteNav() {
             <CommandEmpty>Nothing here. Just the void.</CommandEmpty>
             <CommandGroup heading="Navigate">
               <CommandItem onSelect={() => run("#tools")}>Limbo</CommandItem>
+              <CommandItem onSelect={() => run("/orbit")}>Orbit</CommandItem>
               <CommandItem onSelect={() => run("#top")}>Back to the surface</CommandItem>
             </CommandGroup>
             <CommandGroup heading="Tools">
@@ -165,6 +214,13 @@ export function SiteNav() {
                   </CommandItem>
                 )),
               )}
+            </CommandGroup>
+            <CommandGroup heading="Plugins">
+              {plugins.map((plugin) => (
+                <CommandItem key={plugin.slug} onSelect={() => run(`/orbit#${plugin.slug}`)}>
+                  {plugin.name}
+                </CommandItem>
+              ))}
             </CommandGroup>
             <CommandGroup heading="Elsewhere">
               {social.map((link) => (

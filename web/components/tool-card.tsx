@@ -83,18 +83,14 @@ function traceBorder(canvas: HTMLCanvasElement, onDone: () => void) {
   return () => cancelAnimationFrame(frame)
 }
 
-type Stage = "hidden" | "tracing" | "shown"
+export type Stage = "hidden" | "tracing" | "shown"
 
-export function ToolCard({
-  tool,
-  index,
-  className,
-}: {
-  tool: Tool
-  index: number
-  className?: string
-}) {
-  const cardRef = useRef<HTMLAnchorElement>(null)
+/**
+ * Traces a card's border with light the first time it comes into view (one card
+ * after another, by `index`), and again after it leaves through the bottom.
+ */
+export function useTracedBorder<T extends HTMLElement>(index: number) {
+  const cardRef = useRef<T>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const reducedMotion = useReducedMotion()
   const [traced, setTraced] = useState<Stage>("hidden")
@@ -138,30 +134,38 @@ export function ToolCard({
     }
   }, [index, reducedMotion])
 
+  return { cardRef, canvasRef, stage }
+}
+
+/** The border light's canvas and the card's look for each stage, shared by every card. */
+export const traceCanvasClass = "pointer-events-none absolute -inset-px size-[calc(100%+2px)]"
+export const cardClass = (stage: Stage) =>
+  cn(
+    "group relative flex min-h-56 flex-col rounded-xl border p-6 text-left outline-none transition-[border-color,background-color] duration-700 focus-visible:ring-2 focus-visible:ring-zinc-400",
+    stage === "shown" ? "border-zinc-800 hover:border-zinc-600 hover:bg-zinc-950" : "border-transparent",
+  )
+export const cardBodyClass = (stage: Stage) =>
+  cn(
+    "flex flex-1 flex-col transition-opacity duration-700",
+    stage === "hidden" ? "opacity-0" : "opacity-100",
+    stage === "tracing" && "delay-700",
+  )
+
+export function ToolCard({
+  tool,
+  index,
+  className,
+}: {
+  tool: Tool
+  index: number
+  className?: string
+}) {
+  const { cardRef, canvasRef, stage } = useTracedBorder<HTMLAnchorElement>(index)
+
   return (
-    <a
-      ref={cardRef}
-      href={tool.href}
-      className={cn(
-        "group relative flex min-h-56 flex-col rounded-xl border p-6 outline-none transition-[border-color,background-color] duration-700 focus-visible:ring-2 focus-visible:ring-zinc-400",
-        stage === "shown"
-          ? "border-zinc-800 hover:border-zinc-600 hover:bg-zinc-950"
-          : "border-transparent",
-        className,
-      )}
-    >
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-px size-[calc(100%+2px)]"
-      />
-      <div
-        className={cn(
-          "flex flex-1 flex-col transition-opacity duration-700",
-          stage === "hidden" ? "opacity-0" : "opacity-100",
-          stage === "tracing" && "delay-700",
-        )}
-      >
+    <a ref={cardRef} href={tool.href} className={cn(cardClass(stage), className)}>
+      <canvas ref={canvasRef} aria-hidden="true" className={traceCanvasClass} />
+      <div className={cardBodyClass(stage)}>
         <h3 className="text-xl font-medium text-zinc-50">{tool.name}</h3>
         <p className="mt-3 max-w-prose text-sm leading-relaxed text-zinc-400">
           {tool.description}
