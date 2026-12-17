@@ -13,7 +13,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import { plugins } from "@/content/plugins"
+import { downloadPath, plugins } from "@/content/plugins"
 import { site, social, tools } from "@/content/site"
 import { leave, type Direction } from "@/lib/warp"
 
@@ -61,7 +61,8 @@ function go(href: string) {
     if (target) dive(target)
     history.pushState(null, "", href)
   } else if (href.startsWith("#")) document.querySelector(href)?.scrollIntoView({ behavior: "smooth" })
-  else if (href.startsWith("mailto:")) window.location.href = href
+  // mailto, and a plugin's download (the file arrives, the page stays).
+  else if (href.startsWith("mailto:") || href.endsWith("/download")) window.location.href = href
   else window.open(href, "_blank", "noopener,noreferrer")
 }
 
@@ -125,7 +126,7 @@ export function SiteNav({ page }: { page: Page }) {
 
   const run = (href: string) => {
     setOpen(false)
-    if (href.startsWith("/")) {
+    if (href.startsWith("/") && !href.endsWith("/download")) {
       // A plugin on the page already open: the grid opens it from the address.
       if (page === "orbit" && href.startsWith("/orbit#")) window.location.hash = href.slice(7)
       else if (!(page === "orbit" && href === "/orbit")) warp(href)
@@ -216,11 +217,14 @@ export function SiteNav({ page }: { page: Page }) {
               )}
             </CommandGroup>
             <CommandGroup heading="Plugins">
-              {plugins.map((plugin) => (
+              {plugins.flatMap((plugin) => [
                 <CommandItem key={plugin.slug} onSelect={() => run(`/orbit#${plugin.slug}`)}>
                   {plugin.name}
-                </CommandItem>
-              ))}
+                </CommandItem>,
+                <CommandItem key={`${plugin.slug}-download`} onSelect={() => run(downloadPath(plugin))}>
+                  Download {plugin.name}
+                </CommandItem>,
+              ])}
             </CommandGroup>
             <CommandGroup heading="Elsewhere">
               {social.map((link) => (

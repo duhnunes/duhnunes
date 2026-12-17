@@ -1,5 +1,6 @@
 // Public copy and links. Keep RDX first, and list only released tools.
-// Card labels are "@" mentions of the tool (@lexibase/rdx, @sightline), not URLs.
+// Plugins (Sightline...) live on the orbit page instead: content/plugins.ts.
+// Card labels are "@" mentions of the tool (@lexibase/rdx, @tspe), not URLs.
 
 export type Tool = {
   name: string
@@ -16,7 +17,7 @@ export const site = {
   domain: "duhnunes.dev",
   tagline: "truck driver · dev · bearded",
   description:
-    "DuH Nunes builds tools: RDX, a documentation framework, TSPE, a plugin framework for the truck simulators, SCS IntelliSense and Sightline.",
+    "DuH Nunes builds tools: RDX, a documentation framework, TSPE, a plugin framework for the truck simulators, SCS IntelliSense and plugins like Sightline.",
 }
 
 export const tools: Tool[] = [
@@ -48,18 +49,6 @@ export const tools: Tool[] = [
     links: [
       { label: "SCS IntelliSense docs", href: "https://docs.duhnunes.dev/scs-intellisense" },
       { label: "SCS IntelliSense on GitHub", href: "https://github.com/duhnunes/scs-intellisense" },
-    ],
-  },
-  {
-    name: "Sightline",
-    description:
-      "An in-game multi-monitor editor for American Truck Simulator and Euro Truck Simulator 2. Drag your views and every change applies live.",
-    href: "https://docs.duhnunes.dev/sightline",
-    label: "@sightline",
-    inHero: false,
-    links: [
-      { label: "Sightline docs", href: "https://docs.duhnunes.dev/sightline" },
-      { label: "Download Sightline", href: "https://docs.duhnunes.dev/sightline/download" },
     ],
   },
 ]
