@@ -104,7 +104,12 @@ export function FallHero() {
               {heroTools.map((tool, i) => (
                 <li key={tool.name} className="flex gap-3">
                   {i > 0 && <span aria-hidden="true">·</span>}
-                  <a href={tool.href} className="transition-colors hover:text-zinc-200">
+                  <a
+                    href={tool.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-zinc-200"
+                  >
                     {tool.name.toLowerCase().replace(/ /g, "-")}
                   </a>
                 </li>
