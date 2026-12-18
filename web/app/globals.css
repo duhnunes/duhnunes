@@ -164,3 +164,25 @@
   }
 }
 
+
+/* The rocket on a plugin's banner (components/rocket-play.tsx): with its engine on
+   (under the pointer, or gliding back in), the ship holds still and a steady stream of
+   smoke drifts back from its tail, swelling as it fades, inside the round port. */
+@keyframes rocket-puff {
+  from {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0.6;
+  }
+  to {
+    transform: translate(calc(-50% - 30px), calc(-50% - 3px)) scale(2.8);
+    opacity: 0;
+  }
+}
+.group\/play:is(:hover, :focus-visible, [data-engine="on"]) .rocket-puff {
+  animation: rocket-puff 0.9s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .group\/play .rocket-puff {
+    animation: none;
+  }
+}

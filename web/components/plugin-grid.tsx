@@ -1,6 +1,6 @@
 "use client"
 
-import { PlayIcon, XIcon } from "lucide-react"
+import { XIcon } from "lucide-react"
 import Image from "next/image"
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
@@ -12,7 +12,9 @@ import {
   useTracedBorder,
 } from "@/components/tool-card"
 import { ExternalArrow } from "@/components/external-arrow"
+import { PORT_RADIUS, RocketPlay } from "@/components/rocket-play"
 import { downloadPath, type Plugin } from "@/content/plugins"
+import { flyRocket } from "@/lib/rocket-flight"
 import { cn } from "@/lib/utils"
 
 const OPEN_MS = 450
@@ -98,6 +100,12 @@ const box = (rect: { left: number; top: number; width: number; height: number })
 /** The YouTube id in a watch link (youtube.com/watch?v=<id>). */
 const youtubeId = (href: string) => new URL(href).searchParams.get("v")
 
+/** The play button's round port of dark sky, at a radius, centered where it sits. */
+const port = (at: { x: number; y: number }, radius: number) => `circle(${radius}px at ${at.x}px ${at.y}px)`
+/** A radius that reaches every corner of the screen from a point. */
+const fullSky = (at: { x: number; y: number }) =>
+  Math.hypot(Math.max(at.x, window.innerWidth - at.x), Math.max(at.y, window.innerHeight - at.y))
+
 /** The video's place on screen: centered, 16:9, as big as fits (up to 1280 wide). */
 function theater() {
   const width = Math.min(1280, window.innerWidth - 32, ((window.innerHeight - 32) * 16) / 9)
@@ -111,27 +119,36 @@ function theater() {
 }
 
 /**
- * The card's banner, playing its video: it lifts out of the card to the middle of the
- * screen and settles back into place on close. YouTube's player only loads once it's
- * asked for (from youtube-nocookie.com), so opening a card stays light and cookie-free.
+ * The card's video, revealed by the rocket (RocketPlay): the ship takes off from the
+ * banner and flies over the screen (lib/rocket-flight.ts); its last pass, left to
+ * right, leaves a cone of smoke over the video's frame, and as the smoke thins out
+ * the video is there. Closing fades it away, and the ship glides back to the banner.
+ * YouTube's player loads as the ship makes its pass (from youtube-nocookie.com), so a
+ * card stays light and cookie-free until then.
  */
 function VideoTheater({
   plugin,
   banner,
+  ship,
   onClosed,
 }: {
   plugin: Plugin
+  /** The play button, which gets the focus back. */
   banner: HTMLElement
+  ship: { x: number; y: number; size: number }
   onClosed: () => void
 }) {
   const backdropRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const smokeRef = useRef<HTMLCanvasElement>(null)
   const closing = useRef(false)
+  const [smoke, setSmoke] = useState(true)
   // The player is mounted once the banner has arrived, and shown once it has loaded.
   // (With reduced motion there's no flight to wait for.) Only mounted after a click,
   // so reading the media query here never runs on the server.
   const [player, setPlayer] = useState<"off" | "loading" | "on">(() => (reduced() ? "loading" : "off"))
+  // (On top of the player, the banner's picture holds the frame until it loads.)
   const id = plugin.video && youtubeId(plugin.video.href)
 
   const close = () => {
@@ -141,11 +158,16 @@ function VideoTheater({
     const frame = frameRef.current
     const backdrop = backdropRef.current
     if (!frame || !backdrop || reduced()) return onClosed()
-    backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CLOSE_MS, fill: "forwards" })
-    frame
-      .animate([box(frame.getBoundingClientRect()), box(banner.getBoundingClientRect())], {
-        duration: CLOSE_MS,
-        easing: EASE_IN_OUT,
+    // The dark sky shrinks back into the button's port.
+    frame.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.96)" }], {
+      duration: CLOSE_MS,
+      easing: EASE_IN_OUT,
+      fill: "forwards",
+    })
+    backdrop
+      .animate([{ clipPath: port(ship, fullSky(ship)) }, { clipPath: port(ship, PORT_RADIUS) }], {
+        duration: CLOSE_MS + 220,
+        easing: "cubic-bezier(0.5, 0, 0.75, 0)",
         fill: "forwards",
       })
       .finished.then(onClosed, onClosed)
@@ -159,14 +181,36 @@ function VideoTheater({
     Object.assign(frame.style, box(to))
     closeRef.current?.focus({ preventScroll: true })
     if (reduced()) return
-    backdrop.animate([{ opacity: 0 }, { opacity: 1 }], { duration: OPEN_MS })
-    frame
-      .animate([box(banner.getBoundingClientRect()), box(to)], { duration: OPEN_MS, easing: EASE_OUT })
-      .finished.then(() => {
-        if (!closing.current) setPlayer("loading")
-      })
-      .catch(() => {})
-  }, [banner])
+    const smokeCanvas = smokeRef.current
+    if (!smokeCanvas) return
+    // The button's port opens out until its dark sky is the whole screen.
+    backdrop.animate([{ clipPath: port(ship, PORT_RADIUS) }, { clipPath: port(ship, fullSky(ship)) }], {
+      duration: 800,
+      easing: "cubic-bezier(0.55, 0, 0.3, 1)",
+    })
+    // The frame stays hidden while the ship flies, and fades in only as its smoke clears
+    // away: its mask is the smoke's clearing front turned inside out.
+    frame.style.opacity = "0"
+    return flyRocket(smokeCanvas, {
+      from: ship,
+      size: ship.size,
+      frame: new DOMRect(to.left, to.top, to.width, to.height),
+      onPass: (x) => {
+        if (x > to.left) setPlayer((p) => (p === "off" && !closing.current ? "loading" : p))
+      },
+      onClearing: (gone, left) => {
+        if (closing.current) return
+        frame.style.opacity = ""
+        const mask =
+          gone >= to.left + to.width
+            ? ""
+            : `linear-gradient(90deg, #000 ${gone - to.left}px, transparent ${left - to.left}px)`
+        frame.style.maskImage = mask
+        frame.style.webkitMaskImage = mask
+      },
+      onClear: () => setSmoke(false),
+    })
+  }, [banner, ship])
 
   useEffect(() => {
     // Escape closes the video first, not the card under it (the card listens too).
@@ -206,7 +250,7 @@ function VideoTheater({
         aria-label={`${plugin.name} video`}
         className="absolute overflow-hidden rounded-xl border border-zinc-800 bg-black"
       >
-        {/* The banner itself, until the player takes over. */}
+        {/* The banner's picture holds the frame until the player has loaded. */}
         <Image
           src={plugin.image.src}
           alt=""
@@ -223,7 +267,7 @@ function VideoTheater({
             allowFullScreen
             onLoad={() => setPlayer("on")}
             className={cn(
-              "absolute inset-0 size-full transition-opacity duration-300",
+              "absolute inset-0 size-full transition-opacity delay-500 duration-500",
               player === "on" ? "opacity-100" : "opacity-0",
             )}
           />
@@ -238,6 +282,10 @@ function VideoTheater({
       >
         <XIcon className="size-5" />
       </button>
+      {/* The ship and its smoke, over everything until the smoke clears. */}
+      {smoke && !reduced() && (
+        <canvas ref={smokeRef} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
+      )}
     </div>,
     document.body,
   )
@@ -260,7 +308,7 @@ function PluginDialog({
   const fadeTopRef = useRef<HTMLDivElement>(null)
   const fadeBottomRef = useRef<HTMLDivElement>(null)
   // The banner, while its video plays in the middle of the screen.
-  const [theaterFrom, setTheaterFrom] = useState<HTMLElement | null>(null)
+  const [video, setVideo] = useState<{ button: HTMLElement; ship: { x: number; y: number; size: number } } | null>(null)
 
   // Like the limbo's, smaller: the text sinks into the dark at the panel's edges
   // instead of being cut by them. Each fade shows only while there's more to scroll
@@ -420,21 +468,20 @@ function PluginDialog({
               style={{ objectPosition: plugin.image.position ?? "center" }}
             />
             {plugin.video && (
-              // The whole banner plays the video; the button in its middle says so.
-              <button
-                type="button"
-                onClick={(event) => setTheaterFrom(event.currentTarget)}
-                aria-label={`Play ${plugin.name}'s video`}
-                className="group/play absolute inset-0 grid cursor-pointer place-items-center focus-visible:outline-none"
-              >
-                <span className="grid size-14 place-items-center rounded-full bg-zinc-50 text-zinc-950 shadow-lg shadow-black/40 transition group-hover/play:scale-110 group-hover/play:bg-zinc-300 group-focus-visible/play:ring-2 group-focus-visible/play:ring-zinc-400 group-focus-visible/play:ring-offset-2 group-focus-visible/play:ring-offset-zinc-950">
-                  <PlayIcon className="size-6 translate-x-0.5 fill-current" />
-                </span>
-              </button>
+              <RocketPlay
+                label={`Play ${plugin.name}'s video`}
+                playing={video !== null}
+                onPlay={(button, ship) => setVideo({ button, ship })}
+              />
             )}
           </div>
-          {theaterFrom && (
-            <VideoTheater plugin={plugin} banner={theaterFrom} onClosed={() => setTheaterFrom(null)} />
+          {video && (
+            <VideoTheater
+              plugin={plugin}
+              banner={video.button}
+              ship={video.ship}
+              onClosed={() => setVideo(null)}
+            />
           )}
           <div className="mt-6 flex flex-col items-center gap-3">
             <a
@@ -520,17 +567,6 @@ function PluginDialog({
                 </li>
               ))}
             </ul>
-            {plugin.video && (
-              <a
-                href={plugin.video.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 inline-block font-mono text-xs text-zinc-400 transition-colors hover:text-zinc-50"
-              >
-                {plugin.video.label}
-                <ExternalArrow />
-              </a>
-            )}
           </section>
         </div>
         <div
