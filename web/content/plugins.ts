@@ -84,6 +84,6 @@ export const plugins: Plugin[] = [
       "A field of view calculator, and Ctrl + arrows or Ctrl + 1–9 to jump between views.",
       "Undo and redo, layouts you share as plain .sii files, and a copy of your file before every Save.",
     ],
-    video: { label: "Watch it in action", href: "https://www.youtube.com/watch?v=Oe0J6TV5Jig" },
+    video: { label: "Watch it in action", href: "https://www.youtube.com/watch?v=3TL3EjvBUZk" },
   },
 ]
