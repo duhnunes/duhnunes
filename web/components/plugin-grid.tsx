@@ -11,6 +11,7 @@ import {
   traceCanvasClass,
   useTracedBorder,
 } from "@/components/tool-card"
+import { ExternalArrow } from "@/components/external-arrow"
 import { downloadPath, type Plugin } from "@/content/plugins"
 import { cn } from "@/lib/utils"
 
@@ -301,6 +302,7 @@ function PluginDialog({
                             className="text-zinc-200 underline decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-300"
                           >
                             {step.link.label}
+                            <ExternalArrow />
                           </a>
                         </>
                       )}
@@ -327,6 +329,7 @@ function PluginDialog({
                       className="text-zinc-200 underline decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-300"
                     >
                       {item.text}
+                      <ExternalArrow />
                     </a>
                   ) : (
                     <span>
@@ -358,7 +361,8 @@ function PluginDialog({
                 rel="noopener noreferrer"
                 className="mt-6 inline-block font-mono text-xs text-zinc-400 transition-colors hover:text-zinc-50"
               >
-                {plugin.video.label} →
+                {plugin.video.label}
+                <ExternalArrow />
               </a>
             )}
           </section>

@@ -1,3 +1,4 @@
+import { ExternalArrow } from "@/components/external-arrow"
 import { site, social } from "@/content/site"
 import { cn } from "@/lib/utils"
 
@@ -15,9 +16,22 @@ export function SiteFooter({ wide = false, className }: { wide?: boolean; classN
         <ul className="flex gap-4">
           {social.map((link) => (
             <li key={link.href}>
-              <a href={link.href} className="transition-colors hover:text-zinc-300">
-                {link.label.toLowerCase()}
-              </a>
+              {/* GitHub and LinkedIn open in a new tab, with their ↗; Email opens the mail app. */}
+              {link.href.startsWith("http") ? (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-zinc-300"
+                >
+                  {link.label.toLowerCase()}
+                  <ExternalArrow />
+                </a>
+              ) : (
+                <a href={link.href} className="transition-colors hover:text-zinc-300">
+                  {link.label.toLowerCase()}
+                </a>
+              )}
             </li>
           ))}
         </ul>

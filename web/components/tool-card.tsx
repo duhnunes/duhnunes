@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 
+import { ExternalArrow } from "@/components/external-arrow"
 import type { Tool } from "@/content/site"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { cn } from "@/lib/utils"
@@ -174,7 +175,11 @@ export function ToolCard({
     >
       <canvas ref={canvasRef} aria-hidden="true" className={traceCanvasClass} />
       <div className={cardBodyClass(stage)}>
-        <h3 className="text-xl font-medium text-zinc-50">{tool.name}</h3>
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="text-xl font-medium text-zinc-50">{tool.name}</h3>
+          {/* Leaves the site: the arrow nudges toward where it goes on hover. */}
+          <ExternalArrow className="mt-1 size-5 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-zinc-300" />
+        </div>
         <p className="mt-3 max-w-prose text-sm leading-relaxed text-zinc-400">
           {tool.description}
         </p>

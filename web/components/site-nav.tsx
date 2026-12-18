@@ -12,7 +12,9 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandShortcut,
 } from "@/components/ui/command"
+import { ExternalArrow } from "@/components/external-arrow"
 import { downloadPath, plugins } from "@/content/plugins"
 import { site, social, tools } from "@/content/site"
 import { leave, type Direction } from "@/lib/warp"
@@ -64,6 +66,17 @@ function go(href: string) {
   // mailto, and a plugin's download (the file arrives, the page stays).
   else if (href.startsWith("mailto:") || href.endsWith("/download")) window.location.href = href
   else window.open(href, "_blank", "noopener,noreferrer")
+}
+
+/** In the menu, the ↗ sits at the item's right edge, for the ones that open a new tab. */
+function MenuArrow({ href }: { href: string }) {
+  if (!href.startsWith("http")) return null
+  // The shortcut slot: pinned right, and the item's unused check mark steps aside.
+  return (
+    <CommandShortcut>
+      <ExternalArrow className="ml-0 size-4" />
+    </CommandShortcut>
+  )
 }
 
 /** "home" is the black hole and the limbo; "orbit" lies off to its right. */
@@ -179,6 +192,7 @@ export function SiteNav({ page }: { page: Page }) {
             rel="noopener noreferrer"
           >
             github
+            <ExternalArrow />
           </a>
           <button
             type="button"
@@ -212,6 +226,7 @@ export function SiteNav({ page }: { page: Page }) {
                 tool.links.map((link) => (
                   <CommandItem key={link.href} onSelect={() => run(link.href)}>
                     {link.label}
+                    <MenuArrow href={link.href} />
                   </CommandItem>
                 )),
               )}
@@ -230,6 +245,7 @@ export function SiteNav({ page }: { page: Page }) {
               {social.map((link) => (
                 <CommandItem key={link.href} onSelect={() => run(link.href)}>
                   {link.label}
+                  <MenuArrow href={link.href} />
                 </CommandItem>
               ))}
             </CommandGroup>

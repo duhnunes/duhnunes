@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef } from "react"
 import { heroTools, site } from "@/content/site"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { createBlackHole, HOME_FALL_START, type FrameState } from "@/lib/black-hole"
+import { ExternalArrow } from "@/components/external-arrow"
 import { takeSky } from "@/lib/surfacing"
 import { onWarpShift } from "@/lib/warp"
 
@@ -111,6 +112,7 @@ export function FallHero() {
                     className="transition-colors hover:text-zinc-200"
                   >
                     {tool.name.toLowerCase().replace(/ /g, "-")}
+                    <ExternalArrow />
                   </a>
                 </li>
               ))}
