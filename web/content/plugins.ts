@@ -41,8 +41,10 @@ export const plugins: Plugin[] = [
     description: "Your multi-monitor setup, edited inside the game.",
     label: "@sightline",
     image: {
-      src: "/plugins/sightline.webp",
-      alt: "Sightline's settings window open inside American Truck Simulator, over the cab of a truck.",
+      src: "/plugins/sightline-views.webp",
+      alt: "Sightline's Views panel open inside American Truck Simulator, over the cab of a truck.",
+      // Keeps the window's title bar in the banner.
+      position: "center 30%",
     },
     download: {
       label: "Download Sightline",
