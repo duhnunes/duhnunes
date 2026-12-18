@@ -32,7 +32,7 @@ export type Plugin = {
 export const downloadPath = (plugin: Plugin) => `/orbit/${plugin.slug}/download`
 
 // A new Sightline release is this one line: the zip is named after its version.
-const SIGHTLINE = "1.1.0"
+const SIGHTLINE = "1.1.1"
 
 export const plugins: Plugin[] = [
   {
