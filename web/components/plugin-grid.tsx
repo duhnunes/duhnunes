@@ -1,6 +1,6 @@
 "use client"
 
-import { XIcon } from "lucide-react"
+import { PlayIcon, XIcon } from "lucide-react"
 import Image from "next/image"
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
@@ -95,6 +95,154 @@ const box = (rect: { left: number; top: number; width: number; height: number })
   height: `${rect.height}px`,
 })
 
+/** The YouTube id in a watch link (youtube.com/watch?v=<id>). */
+const youtubeId = (href: string) => new URL(href).searchParams.get("v")
+
+/** The video's place on screen: centered, 16:9, as big as fits (up to 1280 wide). */
+function theater() {
+  const width = Math.min(1280, window.innerWidth - 32, ((window.innerHeight - 32) * 16) / 9)
+  const height = (width * 9) / 16
+  return {
+    left: (window.innerWidth - width) / 2,
+    top: (window.innerHeight - height) / 2,
+    width,
+    height,
+  }
+}
+
+/**
+ * The card's banner, playing its video: it lifts out of the card to the middle of the
+ * screen and settles back into place on close. YouTube's player only loads once it's
+ * asked for (from youtube-nocookie.com), so opening a card stays light and cookie-free.
+ */
+function VideoTheater({
+  plugin,
+  banner,
+  onClosed,
+}: {
+  plugin: Plugin
+  banner: HTMLElement
+  onClosed: () => void
+}) {
+  const backdropRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const closing = useRef(false)
+  // The player is mounted once the banner has arrived, and shown once it has loaded.
+  // (With reduced motion there's no flight to wait for.) Only mounted after a click,
+  // so reading the media query here never runs on the server.
+  const [player, setPlayer] = useState<"off" | "loading" | "on">(() => (reduced() ? "loading" : "off"))
+  const id = plugin.video && youtubeId(plugin.video.href)
+
+  const close = () => {
+    if (closing.current) return
+    closing.current = true
+    setPlayer("off")
+    const frame = frameRef.current
+    const backdrop = backdropRef.current
+    if (!frame || !backdrop || reduced()) return onClosed()
+    backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CLOSE_MS, fill: "forwards" })
+    frame
+      .animate([box(frame.getBoundingClientRect()), box(banner.getBoundingClientRect())], {
+        duration: CLOSE_MS,
+        easing: EASE_IN_OUT,
+        fill: "forwards",
+      })
+      .finished.then(onClosed, onClosed)
+  }
+
+  useLayoutEffect(() => {
+    const frame = frameRef.current
+    const backdrop = backdropRef.current
+    if (!frame || !backdrop) return
+    const to = theater()
+    Object.assign(frame.style, box(to))
+    closeRef.current?.focus({ preventScroll: true })
+    if (reduced()) return
+    backdrop.animate([{ opacity: 0 }, { opacity: 1 }], { duration: OPEN_MS })
+    frame
+      .animate([box(banner.getBoundingClientRect()), box(to)], { duration: OPEN_MS, easing: EASE_OUT })
+      .finished.then(() => {
+        if (!closing.current) setPlayer("loading")
+      })
+      .catch(() => {})
+  }, [banner])
+
+  useEffect(() => {
+    // Escape closes the video first, not the card under it (the card listens too).
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      event.stopImmediatePropagation()
+      close()
+    }
+    const onResize = () => {
+      const frame = frameRef.current
+      if (frame && !closing.current) Object.assign(frame.style, box(theater()))
+    }
+    window.addEventListener("keydown", onKey, { capture: true })
+    window.addEventListener("resize", onResize)
+    return () => {
+      window.removeEventListener("keydown", onKey, { capture: true })
+      window.removeEventListener("resize", onResize)
+      banner.focus({ preventScroll: true })
+    }
+    // close reads refs only; once per open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [banner])
+
+  if (!id) return null
+  return createPortal(
+    <div className="fixed inset-0 z-50">
+      <div
+        ref={backdropRef}
+        aria-hidden="true"
+        onClick={close}
+        className="absolute inset-0 bg-black/85 backdrop-blur-sm"
+      />
+      <div
+        ref={frameRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${plugin.name} video`}
+        className="absolute overflow-hidden rounded-xl border border-zinc-800 bg-black"
+      >
+        {/* The banner itself, until the player takes over. */}
+        <Image
+          src={plugin.image.src}
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover"
+          style={{ objectPosition: plugin.image.position ?? "center" }}
+        />
+        {player !== "off" && (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
+            title={`${plugin.name}: ${plugin.video?.label}`}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            onLoad={() => setPlayer("on")}
+            className={cn(
+              "absolute inset-0 size-full transition-opacity duration-300",
+              player === "on" ? "opacity-100" : "opacity-0",
+            )}
+          />
+        )}
+      </div>
+      <button
+        ref={closeRef}
+        type="button"
+        onClick={close}
+        aria-label="Close the video"
+        className="absolute top-4 right-4 rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-900 hover:text-zinc-50 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:outline-none"
+      >
+        <XIcon className="size-5" />
+      </button>
+    </div>,
+    document.body,
+  )
+}
+
 /** The card, opened: it grows out of its place in the grid and shrinks back into it. */
 function PluginDialog({
   plugin,
@@ -111,6 +259,8 @@ function PluginDialog({
   const closeRef = useRef<HTMLButtonElement>(null)
   const fadeTopRef = useRef<HTMLDivElement>(null)
   const fadeBottomRef = useRef<HTMLDivElement>(null)
+  // The banner, while its video plays in the middle of the screen.
+  const [theaterFrom, setTheaterFrom] = useState<HTMLElement | null>(null)
 
   // Like the limbo's, smaller: the text sinks into the dark at the panel's edges
   // instead of being cut by them. Each fade shows only while there's more to scroll
@@ -269,7 +419,23 @@ function PluginDialog({
               className="object-cover"
               style={{ objectPosition: plugin.image.position ?? "center" }}
             />
+            {plugin.video && (
+              // The whole banner plays the video; the button in its middle says so.
+              <button
+                type="button"
+                onClick={(event) => setTheaterFrom(event.currentTarget)}
+                aria-label={`Play ${plugin.name}'s video`}
+                className="group/play absolute inset-0 grid cursor-pointer place-items-center focus-visible:outline-none"
+              >
+                <span className="grid size-14 place-items-center rounded-full bg-zinc-50 text-zinc-950 shadow-lg shadow-black/40 transition group-hover/play:scale-110 group-hover/play:bg-zinc-300 group-focus-visible/play:ring-2 group-focus-visible/play:ring-zinc-400 group-focus-visible/play:ring-offset-2 group-focus-visible/play:ring-offset-zinc-950">
+                  <PlayIcon className="size-6 translate-x-0.5 fill-current" />
+                </span>
+              </button>
+            )}
           </div>
+          {theaterFrom && (
+            <VideoTheater plugin={plugin} banner={theaterFrom} onClosed={() => setTheaterFrom(null)} />
+          )}
           <div className="mt-6 flex flex-col items-center gap-3">
             <a
               href={downloadPath(plugin)}
