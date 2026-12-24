@@ -149,7 +149,7 @@ export function SiteNav({ page }: { page: Page }) {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-4 text-sm sm:px-12">
+      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-6 py-4 text-sm whitespace-nowrap sm:px-12">
         {page === "home" ? (
           <a href="#top" className="font-mono text-zinc-50">
             {site.domain}
@@ -185,9 +185,10 @@ export function SiteNav({ page }: { page: Page }) {
               orbit
             </span>
           )}
+          {/* No room on a narrow phone; it's in the menu and the footer too. */}
           <a
             href={social[0].href}
-            className="transition-colors hover:text-zinc-50"
+            className="transition-colors hover:text-zinc-50 max-[399px]:hidden"
             target="_blank"
             rel="noopener noreferrer"
           >
