@@ -75,7 +75,7 @@ function PluginCard({
           <span className="font-mono text-xs text-zinc-500 transition-colors group-hover:text-zinc-300">
             {plugin.label}
           </span>
-          <PluginBadge planet={plugin.planet} />
+          <PluginBadge />
         </span>
       </span>
     </button>
@@ -449,7 +449,7 @@ function PluginDialog({
               <h2 id={`${plugin.slug}-title`} className="text-xl font-medium text-zinc-50">
                 {plugin.name}
               </h2>
-              <PluginBadge planet={plugin.planet} />
+              <PluginBadge />
             </div>
             <button
               ref={closeRef}

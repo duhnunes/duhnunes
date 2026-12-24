@@ -2,8 +2,6 @@
 // the download, how to install, the requirements and what it does. No docs site.
 // In `install` and `requirements`, text between backticks is shown as code.
 
-import type { Planet } from "@/components/badges/plugin-badge"
-
 export type Plugin = {
   /** Also the card's address: /orbit#<slug> opens it. */
   slug: string
@@ -11,8 +9,6 @@ export type Plugin = {
   /** The short text on the closed card. */
   description: string
   label: string
-  /** Its own planet, drawn on its badge (components/badges/plugin-badge.tsx). */
-  planet: Planet
   /**
    * Shown in a 3:1 banner frame, cropped to fit. `position` picks the part that stays
    * in view (CSS object-position, e.g. "center top"); the center by default.
@@ -44,7 +40,6 @@ export const plugins: Plugin[] = [
     name: "Sightline",
     description: "Your multi-monitor setup, edited inside the game.",
     label: "@sightline",
-    planet: "ringed",
     image: {
       src: "/plugins/sightline-views.webp",
       alt: "Sightline's Views panel open inside American Truck Simulator, over the cab of a truck.",
