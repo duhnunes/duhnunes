@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 
+import { ExtensionBadge } from "@/components/badges/extension-badge"
+import { FrameworkBadge } from "@/components/badges/framework-badge"
 import { ExternalArrow } from "@/components/external-arrow"
 import type { Tool } from "@/content/site"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
@@ -183,9 +185,12 @@ export function ToolCard({
         <p className="mt-3 max-w-prose text-sm leading-relaxed text-zinc-400">
           {tool.description}
         </p>
-        <span className="mt-auto pt-6 font-mono text-xs text-zinc-500 transition-colors group-hover:text-zinc-300">
-          {tool.label}
-        </span>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-6">
+          <span className="font-mono text-xs text-zinc-500 transition-colors group-hover:text-zinc-300">
+            {tool.label}
+          </span>
+          {tool.kind === "framework" ? <FrameworkBadge phase={index * 0.3} /> : <ExtensionBadge />}
+        </div>
       </div>
     </a>
   )

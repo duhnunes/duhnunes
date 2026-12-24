@@ -186,3 +186,76 @@
     animation: none;
   }
 }
+
+/* The badges' small skies (components/badges). Each moving part gets its --period, and
+   its --phase (0..1), how far along it starts. The transforms are in the drawing's own
+   units, about its (0, 0). An orbit is a sideways swing and an up-and-down one, a
+   quarter turn apart. */
+@keyframes badge-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes badge-sweep {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+@keyframes badge-orbit-x {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(14px);
+  }
+}
+@keyframes badge-orbit-y {
+  from {
+    transform: translateY(-4.5px);
+  }
+  to {
+    transform: translateY(4.5px);
+  }
+}
+@keyframes badge-near {
+  0%,
+  49.99% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.badge-turn {
+  animation: badge-turn var(--period) linear calc(var(--period) * var(--phase) * -1) infinite;
+}
+.badge-near {
+  animation: badge-near var(--period) linear calc(var(--period) * var(--phase) * -1) infinite;
+}
+.badge-sweep,
+.badge-orbit-x,
+.badge-orbit-y {
+  /* The easing is a sine, so the two swings together make a true ellipse. */
+  animation: badge-sweep calc(var(--period) / 2) cubic-bezier(0.364, 0, 0.636, 1)
+    calc(var(--period) * var(--phase) * -1) infinite alternate;
+}
+.badge-orbit-x {
+  animation-name: badge-orbit-x;
+}
+.badge-orbit-y {
+  animation-name: badge-orbit-y;
+  animation-delay: calc(var(--period) * (var(--phase) + 0.25) * -1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-turn,
+  .badge-near,
+  .badge-sweep,
+  .badge-orbit-x,
+  .badge-orbit-y {
+    animation-play-state: paused;
+  }
+}

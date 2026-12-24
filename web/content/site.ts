@@ -7,6 +7,8 @@ export type Tool = {
   description: string
   href: string
   label: string
+  // What it is: picks the badge on its card (components/badges).
+  kind: "framework" | "extension"
   // Listed under the name in the hero and the link preview. Defaults to true.
   inHero?: boolean
   links: { label: string; href: string }[]
@@ -27,6 +29,7 @@ export const tools: Tool[] = [
       "A documentation framework built with Next.js, Tailwind CSS and shadcn/ui. Versioning, i18n and search out of the box.",
     href: "https://github.com/lexibase/rdx",
     label: "@lexibase/rdx",
+    kind: "framework",
     links: [{ label: "RDX on GitHub", href: "https://github.com/lexibase/rdx" }],
   },
   {
@@ -35,6 +38,7 @@ export const tools: Tool[] = [
       "A plugin framework for American Truck Simulator and Euro Truck Simulator 2. Reload plugins while you drive; a crashing plugin is turned off, not the game.",
     href: "https://tspe.duhnunes.dev",
     label: "@tspe",
+    kind: "framework",
     links: [
       { label: "TSPE docs", href: "https://tspe.duhnunes.dev" },
       { label: "Download TSPE", href: "https://tspe.duhnunes.dev/download" },
@@ -46,6 +50,7 @@ export const tools: Tool[] = [
       "Language support for SCS Software game files in VS Code, with diagnostics and formatting.",
     href: "https://docs.duhnunes.dev/scs-intellisense",
     label: "@scs-intellisense",
+    kind: "extension",
     links: [
       { label: "SCS IntelliSense docs", href: "https://docs.duhnunes.dev/scs-intellisense" },
       { label: "SCS IntelliSense on GitHub", href: "https://github.com/duhnunes/scs-intellisense" },

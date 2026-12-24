@@ -11,6 +11,7 @@ import {
   traceCanvasClass,
   useTracedBorder,
 } from "@/components/tool-card"
+import { PluginBadge } from "@/components/badges/plugin-badge"
 import { ExternalArrow } from "@/components/external-arrow"
 import { PORT_RADIUS, RocketPlay } from "@/components/rocket-play"
 import { downloadPath, type Plugin } from "@/content/plugins"
@@ -70,8 +71,11 @@ function PluginCard({
         <span className="mt-3 max-w-prose text-sm leading-relaxed text-zinc-400">
           {plugin.description}
         </span>
-        <span className="mt-auto pt-6 font-mono text-xs text-zinc-500 transition-colors group-hover:text-zinc-300">
-          {plugin.label}
+        <span className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-6">
+          <span className="font-mono text-xs text-zinc-500 transition-colors group-hover:text-zinc-300">
+            {plugin.label}
+          </span>
+          <PluginBadge planet={plugin.planet} />
         </span>
       </span>
     </button>
@@ -441,9 +445,12 @@ function PluginDialog({
         />
         <div ref={contentRef} className="p-6 sm:p-8">
           <div className="flex items-center justify-between gap-4">
-            <h2 id={`${plugin.slug}-title`} className="text-xl font-medium text-zinc-50">
-              {plugin.name}
-            </h2>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <h2 id={`${plugin.slug}-title`} className="text-xl font-medium text-zinc-50">
+                {plugin.name}
+              </h2>
+              <PluginBadge planet={plugin.planet} />
+            </div>
             <button
               ref={closeRef}
               type="button"
