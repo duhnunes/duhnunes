@@ -255,14 +255,16 @@ function VideoTheater({
         className="absolute overflow-hidden rounded-xl border border-zinc-800 bg-black"
       >
         {/* The banner's picture holds the frame until the player has loaded. */}
-        <Image
-          src={plugin.image.src}
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover"
-          style={{ objectPosition: plugin.image.position ?? "center" }}
-        />
+        {plugin.image && (
+          <Image
+            src={plugin.image.src}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover"
+            style={{ objectPosition: plugin.image.position ?? "center" }}
+          />
+        )}
         {player !== "off" && (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
@@ -464,24 +466,26 @@ function PluginDialog({
 
           {/* Every plugin's picture fills the same 3:1 banner frame, cropped to fit (never
               stretched), so the cards match whatever size the screenshots are. */}
-          <div className="relative mt-5 aspect-[3/1] overflow-hidden rounded-xl border border-zinc-800">
-            <Image
-              src={plugin.image.src}
-              alt={plugin.image.alt}
-              fill
-              sizes={`(min-width: ${MAX_WIDTH}px) ${MAX_WIDTH - 64}px, 100vw`}
-              loading="eager"
-              className="object-cover"
-              style={{ objectPosition: plugin.image.position ?? "center" }}
-            />
-            {plugin.video && (
-              <RocketPlay
-                label={`Play ${plugin.name}'s video`}
-                playing={video !== null}
-                onPlay={(button, ship) => setVideo({ button, ship })}
+          {plugin.image && (
+            <div className="relative mt-5 aspect-[3/1] overflow-hidden rounded-xl border border-zinc-800">
+              <Image
+                src={plugin.image.src}
+                alt={plugin.image.alt}
+                fill
+                sizes={`(min-width: ${MAX_WIDTH}px) ${MAX_WIDTH - 64}px, 100vw`}
+                loading="eager"
+                className="object-cover"
+                style={{ objectPosition: plugin.image.position ?? "center" }}
               />
-            )}
-          </div>
+              {plugin.video && (
+                <RocketPlay
+                  label={`Play ${plugin.name}'s video`}
+                  playing={video !== null}
+                  onPlay={(button, ship) => setVideo({ button, ship })}
+                />
+              )}
+            </div>
+          )}
           {video && (
             <VideoTheater
               plugin={plugin}
@@ -497,7 +501,7 @@ function PluginDialog({
             >
               {plugin.download.label}
             </a>
-            <p className="font-mono text-xs text-zinc-500">{plugin.meta}</p>
+            <p className="text-center font-mono text-xs text-zinc-500">{plugin.meta}</p>
           </div>
 
           <section className="mt-10">
