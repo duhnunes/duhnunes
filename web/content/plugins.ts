@@ -38,7 +38,7 @@ export const downloadPath = (plugin: Plugin) => `/orbit/${plugin.slug}/download`
 
 // A new release of a plugin is one line here: the zip is named after its version.
 const SIGHTLINE = "1.1.1"
-const FLEETYARD = "0.1.0"
+const FLEETYARD = "0.1.1"
 
 export const plugins: Plugin[] = [
   {
@@ -115,7 +115,7 @@ export const plugins: Plugin[] = [
     install: [
       {
         title: "Back up your profile",
-        text: "This is the first public version. With the game closed, copy your `profiles` folder somewhere safe; the README in the zip says where it is.",
+        text: "With the game closed, copy your `profiles` folder somewhere safe; the README in the zip says where it is.",
       },
       {
         title: "Install TSPE",
@@ -124,7 +124,7 @@ export const plugins: Plugin[] = [
       },
       {
         title: "Copy one folder",
-        text: "Put the `tspe` folder from the zip in the game's `bin\\win_x64`, so the plugin ends up in `bin\\win_x64\\tspe\\fleetyard\\`.",
+        text: "Put the `tspe` folder from the zip in the game's `bin\\win_x64`, so the plugin ends up in `bin\\win_x64\\tspe\\fleetyard\\`. To update, copy it over the old one: what you parked stays.",
       },
       {
         title: "Park something",
@@ -144,8 +144,10 @@ export const plugins: Plugin[] = [
       "Trucks: choose another in the Truck Manager, and the old one stays where it was, with its trailer.",
       "Up to 10 trucks, cars and buses parked at once, a limit you can change. Trailers have none.",
       "The managers' maps show where everything is parked. Vehicles in the same place share one icon, with a list.",
-      "Tested in ATS with trailers, trucks and cars; in ETS2 with trailers and trucks, in a short test.",
-      "Buses are experimental: they should work like cars, but nobody has tested them in the game yet.",
+      "What is parked and far from you costs less FPS: you still see it, but its physics rests until you come near.",
+      "Quick travel or a tow moves your truck, and a detached trailer stays where you left it.",
+      "Version 0.1.1 was tested in ATS. In ETS2 only 0.1.0 was tried in the game, so tell me if something goes wrong there.",
+      "Buses are the newest part: a player tried them in ETS2, with 0.1.0, and found no apparent problems.",
       "Free to use. Please don't redistribute it: this page is its official source.",
     ],
   },
