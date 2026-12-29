@@ -65,11 +65,11 @@ export const plugins: Plugin[] = [
       },
       {
         title: "Copy one folder",
-        text: "Close the game. Put the `tspe` folder from the zip in the game's `bin\\win_x64`, so the plugin ends up in `bin\\win_x64\\tspe\\sightline\\`.",
+        text: "Put the `tspe` folder from the zip in the game's `bin\\win_x64`, so the plugin ends up in `bin\\win_x64\\tspe\\sightline\\`. The game can stay open: TSPE loads the plugin by itself, and does the same when you update it.",
       },
       {
         title: "Open Sightline",
-        text: "Start the game and press `Ctrl + Shift + M`.",
+        text: "In the game, press `Ctrl + Shift + M`.",
       },
       {
         title: "Turn on multi-monitor mode",
