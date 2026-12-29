@@ -5,6 +5,8 @@
 
 <a href="https://duhnunes.dev"><img src=".github/readme/void.svg" width="100%" alt="DuH Nunes: truck driver · dev · bearded. A black hole seen from the side, its disk of light turning slowly." title="closer than it looks"></a>
 
+<sub>falling into code since 2008</sub>
+
 [rdx](https://github.com/lexibase/rdx) · [tspe](https://tspe.duhnunes.dev) · [scs-intellisense](https://github.com/duhnunes/scs-intellisense)
 
 <details>
