@@ -38,7 +38,7 @@ export const downloadPath = (plugin: Plugin) => `/orbit/${plugin.slug}/download`
 
 // A new release of a plugin is one line here: the zip is named after its version.
 const SIGHTLINE = "1.1.1"
-const FLEETYARD = "0.1.1"
+const FLEETYARD = "0.1.2"
 
 export const plugins: Plugin[] = [
   {
@@ -146,7 +146,7 @@ export const plugins: Plugin[] = [
       "The managers' maps show where everything is parked. Vehicles in the same place share one icon, with a list.",
       "What is parked and far from you costs less FPS: you still see it, but its physics rests until you come near.",
       "Quick travel or a tow moves your truck, and a detached trailer stays where you left it.",
-      "Version 0.1.1 was tested in ATS. In ETS2 only 0.1.0 was tried in the game, so tell me if something goes wrong there.",
+      "What is new since 0.1.0 was tested only in ATS. In ETS2 only 0.1.0 was tried in the game, so tell me if something goes wrong there.",
       "Buses are the newest part: a player tried them in ETS2, with 0.1.0, and found no apparent problems.",
       "Free to use. Please don't redistribute it: this page is its official source.",
     ],
